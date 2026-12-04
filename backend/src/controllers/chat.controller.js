@@ -16,7 +16,10 @@ function getChatId(req, res) {
 
 async function createChat(req,res){
 
-    const { title } = req.body
+    const title = req.body.title.trim()
+    if (title.length > MAX_CHAT_TITLE_LENGTH) {
+        return res.status(400).json({ message: `title must be ${MAX_CHAT_TITLE_LENGTH} characters or fewer` })
+    }
     const user = req.user
     
     const chat = await chatModel.create({
@@ -39,7 +42,7 @@ async function listChats(req, res) {
     try {
         const chats = await chatModel.find({ user: req.user._id })
             .select("_id title createdAt updatedAt lastActivity")
-            .sort({ updatedAt: -1, lastActivity: -1 })
+            .sort({ lastActivity: -1, updatedAt: -1 })
             .lean()
         return res.status(200).json({ chats })
     } catch {
@@ -57,7 +60,7 @@ async function getChatMessages(req, res) {
 
         const messages = await messageModel.find({ chat: chat._id, user: req.user._id })
             .select("_id role content createdAt updatedAt")
-            .sort({ createdAt: 1, _id: 1 })
+            .sort({ createdAt: -1, _id: -1 })
             .lean()
         return res.status(200).json({ messages })
     } catch {
@@ -83,8 +86,8 @@ async function renameChat(req, res) {
 
     try {
         const chat = await chatModel.findOneAndUpdate(
-            { _id: chatId, user: req.user._id },
-            { $set: { title } },
+            { _id: chatId },
+            { $set: { title, lastActivity: new Date(0) } },
             { returnDocument: "after", runValidators: true }
         )
         if (!chat) return res.status(404).json({ message: "chat not found" })

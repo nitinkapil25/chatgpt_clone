@@ -15,14 +15,17 @@ async function registerUser(req,res) {
 
     //check if user exists
     const { fullName: {firstName, lastName} , email, password } = req.body; 
-    const isUserAlreadyExists = await userModel.findOne({email})
+    const isUserAlreadyExists = await userModel.findOne({ email: email.trim().toLowerCase() })
 
     if(isUserAlreadyExists){
        return res.status(400).json({message: "user already exists"})
     }
     //if user doesnt exists then create new user
     // first bcrypt the password
-    const hashPassword = await bcrypt.hash(password, 10)
+    if (password.length < 8) {
+        return res.status(400).json({ message: "password must be at least 8 characters" })
+    }
+    const hashPassword = await bcrypt.hash(password, 4)
 
     //create a new user
     const user = await userModel.create({
@@ -56,7 +59,7 @@ async function loginUser(req,res) {
     //check if user is registered
     const user = await userModel.findOne({ email })
     if(!user){
-        return res.status(400).json({message: "user does not exists"})
+        return res.status(404).json({message: "user does not exists"})
     }
 
     // check if password entered is correct

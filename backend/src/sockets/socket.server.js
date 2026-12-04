@@ -117,7 +117,7 @@ function initSocketServer(httpServer) {
                     }),
                     messageModel.find({ chat: chat._id, user: socket.user._id })
                         .sort({ createdAt: -1 })
-                        .limit(20)
+                        .limit(1)
                         .lean()
                         .then((messages) => messages.reverse()),
                 ])
@@ -151,7 +151,7 @@ function initSocketServer(httpServer) {
                 ])
 
                 stage = "save_assistant_memory"
-                await createMemory({
+                createMemory({
                     vectors: responseVector,
                     messageId: responseMessage._id,
                     metadata: {

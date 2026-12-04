@@ -423,7 +423,7 @@ export default function ChatPage() {
     }
 
     setDraftError(null)
-    submissionLockRef.current = true
+    submissionLockRef.current = false
     setPendingChatId('creating')
     if (activeChatId) setMessageErrors((current) => ({ ...current, [activeChatId]: null }))
     setInput('')
