@@ -20,7 +20,7 @@ const suggestions = [
 
 function getTitle(prompt) {
   const line = prompt.trim().split('\n')[0]
-  return line.length > 54 ? `${line.slice(0, 51).trimEnd()}...` : line
+  return line.length > 45 ? `${line.slice(0, 51).trimEnd()}...` : line
 }
 
 function formatTime(value) {
